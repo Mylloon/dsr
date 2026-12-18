@@ -22,13 +22,14 @@ export const getNewFilename = (ogFile: string, part: string) => {
 
 /** Retrieve various informations about a video file */
 export const fetchMetadata = (file: string) => {
+  const probe = (args: string) =>
+    execSync(`"${ffprobePath}" -v error ${args} "${file}"`, { encoding: "utf8" });
+
   const data = JSON.parse(
-    execSync(
-      `"${ffprobePath}" -v error \
-    -show_entries format=duration \
-    -show_entries stream=index,codec_type,bit_rate,pix_fmt,width,height,r_frame_rate \
-    -of json "${file}"`,
-      { encoding: "utf8" },
+    probe(
+`-show_entries format=duration \
+       -show_entries stream=index,codec_type,bit_rate,pix_fmt,width,height,r_frame_rate \
+       -of json`,
     ),
   );
 
@@ -36,7 +37,19 @@ export const fetchMetadata = (file: string) => {
 
   const audioBitrates: number[] = data.streams
     .filter((s: any) => s.codec_type === FFmpegArgument.Stream.Type.Audio.type)
-    .map((s: any) => Number(s.bit_rate) / 1000);
+    .map((s: any) => {
+      const kbps = Number(s.bit_rate) / 1000;
+      if (kbps > 0) {
+        return kbps;
+      }
+
+      // Fallback for MKV files
+      const bytes = probe(`-select_streams ${s.index} -show_entries packet=size -of csv=p=0`)
+        .split("\n")
+        .reduce((sum, line) => sum + (Number(line) || 0), 0);
+
+      return (bytes * 8) / duration / 1000;
+    });
 
   const is10bit: boolean = data.streams
     .filter((s: any) => s.codec_type === FFmpegArgument.Stream.Type.Video.type)

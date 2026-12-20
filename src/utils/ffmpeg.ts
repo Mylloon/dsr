@@ -691,18 +691,6 @@ export class FFmpegBuilder<HasInput extends boolean = false, HasOutput extends b
       if (!FFmpegBuilder.changed(this._hw) || this._videoCodec![this._hw!] === undefined) {
         // No hardware acceleration
         switch (this._videoCodec) {
-          case FFmpegArgument.Codecs.Video.H264: {
-            if (FFmpegBuilder.changed(this._movFlags)) {
-              args.push("-tune", "fastdecode");
-            }
-            break;
-          }
-          case FFmpegArgument.Codecs.Video.H265: {
-            if (FFmpegBuilder.changed(this._movFlags)) {
-              args.push("-tune", "fastdecode");
-            }
-            break;
-          }
           case FFmpegArgument.Codecs.Video.AV1: {
             // Speed up compression, which take ages on CPU (at quality cost)
             // See: https://trac.ffmpeg.org/wiki/Encode/AV1#ControllingSpeedQuality

@@ -74,6 +74,9 @@ export const parseArgs = (argv: string[]) =>
       if (curr.startsWith("force")) {
         return { ...acc, args: { ...acc.args, forced: true } };
       }
+      if (curr.startsWith("target=")) {
+        return { ...acc, args: { ...acc.args, fileLimit: parsePositiveNumber(curr, acc.args.fileLimit) } };
+      }
       return { ...acc, extra: [...acc.extra, currRaw] };
     },
     {

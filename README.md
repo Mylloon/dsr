@@ -25,6 +25,7 @@ You can add thoses flags in the `Target` field of your Windows shortcut.
 | ----------------- | ------------------------------------------------------- |
 | `/nitro`          | Increase the file limit to match Nitro limits           |
 | `/nitrobasic`     | Increase the file limit to match Nitro Basic limits     |
+| `/target=20`      | Sets the file limit to a custom value, defaults to 20   |
 |                   |                                                         |
 | `/cpu`            | Use your CPU                                            |
 | `/nvidia`         | Use your NVidia GPU with NVenc                          |

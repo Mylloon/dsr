@@ -694,7 +694,8 @@ export class FFmpegBuilder<HasInput extends boolean = false, HasOutput extends b
           case FFmpegArgument.Codecs.Video.AV1: {
             // Speed up compression, which take ages on CPU (at quality cost)
             // See: https://trac.ffmpeg.org/wiki/Encode/AV1#ControllingSpeedQuality
-            args.push("-cpu-used", "6");
+            args.push("-cpu-used", "6"); // TODO: Scale with CPU [0 ; 8]
+            args.push("-row-mt", "1");
             break;
           }
           case FFmpegArgument.Codecs.Video.VP9: {
